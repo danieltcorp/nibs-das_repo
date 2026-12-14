@@ -1,11 +1,11 @@
 ################################################################################
-# R Script Title: nibs-das_mep_da_r_2026-02-04.R
+# R Script Title: nibs-das_mep_da_r_2026-12-14.R
 #
 # R code demonstrating tidyverse-style data analysis (da) for a fictional neurophysiological (e.g., TMS MEP) NIBS dataset: 
-# "nibs-das_mep_exampledata_2026-02-04_copy.xlsx".
+# "nibs-das_mep_exampledata_2026-12-14_copy.csv".
 #
 # Dataset prepared for analyses performed in the corresponding data management code file: 
-# "nibs-das_mep_dm_stata_2026-02-04.R"
+# "nibs-das_mep_dm_stata_2026-12-14.R"
 #
 # Demonstrates example analyses which:
 # (i) measure MEP amplitudes in different muscles (FDI, APB)
@@ -32,7 +32,7 @@ library(broom.mixed)
 # ********************************************************************************
 
 # Set your working directory
-dir <- "[YourFilePath]/nibs-das_examples/mep_example/collated_participant_data"
+dir <- "[YourFilePath]/nibs-das_examples/mep_example"
 setwd(dir)
 
 # This analysis requires a dataset layout where MEPs from FDI and APB muscles are separate variables.

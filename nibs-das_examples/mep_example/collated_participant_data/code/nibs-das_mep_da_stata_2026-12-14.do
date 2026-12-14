@@ -1,11 +1,11 @@
 /*******************************************************************************
-Do-file title: nibs-das_mep_da_stata_2026-02-04.do   		 
+Do-file title: nibs-das_mep_da_stata_2026-12-14.do   		 
 
 Stata code file demonstrating principles of data analysis (da) of a fictional neurophysiological (e.g., TMS MEP) NIBS dataset: 
-"NIBS-DAS_mep_exampledata_2026-02-04_copy.xlsx". 
+"NIBS-DAS_mep_exampledata_2026-12-14_copy.csv". 
 
 Dataset prepared for analyses performed in the corresponding data management code file: 
-"nibs-das_mep_dm_stata_2026-02-04.do"
+"nibs-das_mep_dm_stata_2026-12-14.do"
 
 Demonstrates example analyses which:
 (i) measure MEP amplitudes in different muscles (FDI, APB)
@@ -24,7 +24,7 @@ version 17.0
 ********************************************************************************
 
 *Set your working directory
-cd "[YourFilePath]/nibs-das_examples/mep_example/collated_participant_data"
+cd "[YourFilePath]/nibs-das_examples/mep_example"
 
 * This analysis requires a dataset layout where MEPs from FDI and APB muscles are separate variables.
 

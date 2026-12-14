@@ -1,8 +1,8 @@
 /*******************************************************************************
-Do-file title: nibs-das_clinical_dm_stata_2026-02-04.do   		 
+Do-file title: nibs-das_clinical_dm_stata_2026-12-14.do   		 
  
 Stata code file demonstrating data management (dm) of a fictional clinical NIBS dataset: 
-"nibs-das_clinical_exampledata_2026-02-04_copy.xlsx".
+"nibs-das_clinical_exampledata_2026-12-14_copy.csv".
 
 Code demonstrates: 
 (i) importing data from Excel (.xlsx) file
@@ -24,10 +24,10 @@ version 17.0
 ********************************************************************************
 
 *Set your working directory.
-cd "[YourFilePath]/nibs-das_examples/clinical_example/collated_participant_data"
+cd "[YourFilePath]/nibs-das_examples/clinical_example"
 
 * Open dataset using collated Excel file containing your data. Can also import a collated .tsv file if preferred.
-import excel using "usedata/nibs-das_clinical_exampledata_2026-02-04_copy.xlsx", first
+import delimited "usedata/nibs-das_clinical_exampledata_2026-12-14_copy.csv", clear varnames(1)
 
 
 ********************************************************************************
@@ -99,11 +99,11 @@ sum symptom_score_madrs if session_id == 1, detail
 count
 
 * Reorder the variables.
-order participant_id diagnosis age sex handedness years_of_education years_since_dx rmt_intensity group session_id symptom_score_madrs ManufacturerModelName protocol_name tms_pos_centre pulse_rate pulse_intensity_rmt
+order participant_id diagnosis age sex handedness years_of_education years_since_dx rmt_intensity group session_id symptom_score_madrs manufacturermodelname protocol_name tms_pos_centre pulse_rate pulse_intensity_rmt
 
 * Save dataset
 save "usedata/nibs-das_clinical_exampledata_long.dta", replace // Save data (as .dta file)
-
+export delimited "usedata/nibs-das_clinical_exampledata_long.csv", replace  // Save data (as .csv file)
 
 ********************************************************************************
 * RESHAPE WIDE EXAMPLE
@@ -124,15 +124,15 @@ rename symptom_score_madrs1 symptom_score_post1 // Relabel 'symptom_score_madrs1
 For example, a researcher may like to compute the change in MADRS symptom scores before and after NIBS as a 'percentage change' 
 score and use this as the DV in their analyses as per the following: */ 
 
-* Generate 'Percentage Change' (pct_change) variable. Positive scores indicate improvement.
-gen pct_change = ((symptom_score_pre - symptom_score_post1) / (symptom_score_pre)) * 100 
+* Generate 'MADRS Symptom Score Percentage Change' (symptom_score_madrs_pct) variable. Positive scores indicate improvement.
+gen symptom_score_madrs_pct = ((symptom_score_pre - symptom_score_post1) / (symptom_score_pre)) * 100 
 
 * Reorder the variables.
-order participant_id diagnosis age sex handedness years_of_education years_since_dx rmt_intensity group symptom_score_pre symptom_score_post1 pct_change ManufacturerModelName protocol_name tms_pos_centre pulse_rate pulse_intensity_rmt
+order participant_id diagnosis age sex handedness years_of_education years_since_dx rmt_intensity group symptom_score_pre symptom_score_post1 symptom_score_madrs_pct manufacturermodelname protocol_name tms_pos_centre pulse_rate pulse_intensity_rmt
 
 * Save reshaped dataset
 save "usedata/nibs-das_clinical_exampledata_wide.dta", replace 
-
+export delimited "usedata/nibs-das_clinical_exampledata_wide.csv", replace 
 
 ********************************************************************************
 * RESHAPE LONG EXAMPLE
@@ -153,11 +153,11 @@ reshape long symptom_score_madrs, i(participant_id) j(session_id)
  a DV, and creates a new variable named 'session_id', to be used as an IV in our upcoming analyses. 
 */
 
-* Remove 'Percentage Change' variable
-drop pct_change
+* Remove 'MADRS Symptom Score Percentage Change' variable
+drop symptom_score_madrs_pct
 
 * Reorder the variables.
-order participant_id diagnosis age sex handedness years_of_education years_since_dx rmt_intensity group session_id symptom_score_madrs ManufacturerModelName protocol_name tms_pos_centre pulse_rate pulse_intensity_rmt
+order participant_id diagnosis age sex handedness years_of_education years_since_dx rmt_intensity group session_id symptom_score_madrs manufacturermodelname protocol_name tms_pos_centre pulse_rate pulse_intensity_rmt
 
 
 ********************************************************************************
@@ -177,7 +177,7 @@ use "usedata/nibs-das_clinical_exampledata_long.dta", clear  // Load first datas
 save "usedata/nibs-das_clinical_exampledata_1.dta", replace // Save datafile
 
 * Call and prepare second dataset for append 
-use "usedata/nibs-das_clinical_seconddataset_2026-02-04_copy.dta", clear  // Load second dataset. 
+use "usedata/nibs-das_clinical_seconddataset_2026-12-14_copy.dta", clear  // Load second dataset. 
 	replace participant_id = subinstr(participant_id, "sub-", "", .) // Remove 'sub-' prefix from participant_id
 	destring participant_id, replace // Convert string to numeric
 	tab participant_id, missing // Check participant IDs.
@@ -187,7 +187,7 @@ use "usedata/nibs-das_clinical_seconddataset_2026-02-04_copy.dta", clear  // Loa
 save "usedata/nibs-das_clinical_exampledata_2.dta", replace // Save datafile
 
 /* Note: This second fictional dataset was created separately to demonstrate how to append multiple datasets together. The layout of this 
-second dataset matches the example dataset layout, and can be viewed by opening the 'nibs-das_clinical_seconddataset_2026-02-04_copy.xlsx' spreadsheet. The .dta file which is imported above contains a version of this dataset which has been cleaned and prepared for appending using the preprocessing steps described above. The pre-processing of this second dataset are not described in this code file or in the companion NIBS-DAS manuscript. */
+second dataset matches the example dataset layout, and can be viewed by opening the 'nibs-das_clinical_seconddataset_2026-12-14_copy.csv' spreadsheet. The .dta file which is imported above contains a version of this dataset which has been cleaned and prepared for appending using the preprocessing steps described above. The pre-processing of this second dataset are not described in this code file or in the companion NIBS-DAS manuscript. */
 
 * Append datasets
 use "usedata/nibs-das_clinical_exampledata_1.dta", clear  // Load first datafile
@@ -200,6 +200,7 @@ describe // Describe variables in combined dataset
 
 * Save combined dataset (as .dta)
 save "usedata/nibs-das_clinical_exampledata_combined.dta", replace
+export delimited "usedata/nibs-das_clinical_exampledata_combined.csv"
 
 * Remove unnecessary files
 rm "usedata/nibs-das_clinical_exampledata_1.dta"

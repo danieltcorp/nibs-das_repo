@@ -1,8 +1,8 @@
 /*******************************************************************************
-Do-file title: nibs-das_mep_dm_stata_2026-02-04.do    		 
+Do-file title: nibs-das_mep_dm_stata_2026-12-14.do    		 
 
 Stata code file demonstrating principles of data management (dm) of a fictional neurophysiological (e.g., TMS MEP) dataset: 
-"nibs-das_mep_exampledata_2026-02-04_copy.xlsx"
+"nibs-das_mep_exampledata_2026-12-14_copy.csv"
 
 Code demonstrates: 
 (i) importing data from Excel (.xlsx) file
@@ -24,10 +24,10 @@ version 17.0
 ********************************************************************************
 
 *Set your working directory
-cd "[YourFilePath]/nibs-das_examples/mep_example/collated_participant_data"
+cd "[YourFilePath]/nibs-das_examples/mep_example"
 
 * Open dataset using collated Excel file containing your data. Can also import a collated .tsv file if preferred.
-import excel using "usedata/nibs-das_mep_exampledata_2026-02-04_copy.xlsx", first
+import delimited "usedata/nibs-das_mep_exampledata_2026-12-14_copy.csv", clear varnames(1)
 
 
 ********************************************************************************
@@ -100,8 +100,8 @@ count
 /* Save cleaned uncollapsed dataset - a version with MEP amplitudes for each trial rather than collapsed by 
 MEP block (as per below). Investigators may also wish to incorporate all MEPs in their analyses without 
 collapsing by MEP block (e.g., by nesting MEPs within blocks of trials). */
-save "usedata/nibs-das_mep_exampledata_uncollapsed.dta", replace 
-
+save "usedata/nibs-das_mep_exampledata_uncollapsed.dta", replace // Save data (as .dta file)
+export delimited "usedata/nibs-das_mep_exampledata_uncollapsed.csv", replace // Save data (as .csv file)
 
 ********************************************************************************
 * COLLAPSE DATA *
@@ -115,13 +115,13 @@ categorical IVs you want to retain, and the variables after 'by' are those you w
 
 collapse (mean) age pulse_intensity_rmt second_pulse_intensity_rmt inter_stimulus_interval ///
 	rmt_intensity mep_ampl_fdi pre_rms_fdi mep_ampl_apb pre_rms_apb ///
-(first) ManufacturerModelName protocol_name waveform ///
+(first) manufacturermodelname protocol_name waveform ///
 	current_direction targeting_method tms_pos_centre, ///
 by(participant_id sex handedness tms_stim_mode )
 
 * Save dataset
 save "usedata/nibs-das_mep_exampledata_blockmean.dta", replace // Save mean MEP data in wide layout
-
+export delimited "usedata/nibs-das_mep_exampledata_blockmean.csv", replace
 
 ********************************************************************************
 * RESHAPE EXAMPLE - LONG *
@@ -166,10 +166,11 @@ by muscle, sort: summ pre_rms
 sort participant_id tms_stim_mode muscle 
 order participant_id sex age handedness  rmt_intensity protocol_name muscle tms_stim_mode ///
 mep_ampl pre_rms pulse_intensity_rmt second_pulse_intensity_rmt inter_stimulus_interval ///
-ManufacturerModelName waveform current_direction targeting_method tms_pos_centre
+manufacturermodelname waveform current_direction targeting_method tms_pos_centre
 
 * Save cleaned and checked dataset
 save "usedata/nibs-das_mep_exampledata_blockmean_long.dta", replace 
+export delimited "usedata/nibs-das_mep_exampledata_blockmean_long.csv", replace
 
 ********************************************************************************
 * END OF SCRIPT *

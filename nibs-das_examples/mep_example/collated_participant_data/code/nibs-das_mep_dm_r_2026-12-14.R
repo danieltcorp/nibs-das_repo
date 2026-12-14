@@ -1,11 +1,11 @@
 ################################################################################
-# R Script Title: nibs-das_mep_dm_r_2026-02-04.R
+# R Script Title: nibs-das_mep_dm_r_2026-12-14.R
 #
 # R code demonstrating tidyverse-style principles of data management (dm) of a fictional neurophysiological (e.g., TMS MEP) NIBS dataset:
-# "nibs-das_mep_exampledata_2026-02-04_copy.xlsx"
+# "nibs-das_mep_exampledata_2026-12-14_copy.csv"
 #
 # Code demonstrates: 
-# (i) importing data from Excel (.xlsx) file
+# (i) importing data from Comma-Separated Values (.csv) file
 # (ii) variable labelling and naming
 # (iii) data checking
 # (iv) collapsing multiple rows to compute average / mean block MEP values
@@ -30,11 +30,11 @@ library(summarytools)
 ################################################################################
 
 # Set your working directory
-dir <- "[YourFilePath]/nibs-das_examples/mep_example/collated_participant_data"
+dir <- "[YourFilePath]/nibs-das_examples/mep_example"
 setwd(dir)
 
-# Open dataset using collated Excel file containing your data. Can also import a collated .tsv file if preferred.
-mep <- read_excel("usedata/nibs-das_mep_exampledata_2026-02-04_copy.xlsx") |> clean_names()
+# Open dataset using collated .csv file containing your data. Can also import a collated .tsv file if preferred.
+mep <- read_csv("usedata/nibs-das_mep_exampledata_2026-12-14_copy.csv") |> clean_names()
 
 
 ################################################################################

@@ -1,11 +1,11 @@
 ###############################################################################
-# R Script Title: nibs-das_clinical_da_r_2026-02-04.R
+# R Script Title: nibs-das_clinical_da_r_2026-12-14.R
 #
 # R code demonstrating tidyverse-style data analysis (da) of a fictional clinical NIBS dataset:
-# "nibs-das_clinical_exampledata_2026-02-04.xlsx".
+# "nibs-das_clinical_exampledata_2026-12-14.csv".
 #
 # Dataset prepared for these analyses using the corresponding data management (dm) code file: 
-# "nibs-das_clinical_dm_stata_2026-02-04.R"
+# "nibs-das_clinical_dm_stata_2026-12-14.R"
 #
 # Demonstrates example analyses which:
 # (i) compare clinical symptom scores between active and sham NIBS conditions
@@ -36,7 +36,7 @@ library(broom.mixed)
 # ********************************************************************************
 
 # Set your working directory
-dir <- "C:/[YourFilePath]/nibs-das_examples/clinical_example/collated_participant_data"
+dir <- "C:/[YourFilePath]/nibs-das_examples/clinical_example"
 setwd(dir) 
 
 # Analyse the effect of active and sham NIBS conditions on symptom scores over time. This requires a 'long' dataset layout.
@@ -73,14 +73,14 @@ ggsave(file.path(dir,"outputfiles", "nibs-das_clinical_questionA1_figure_r.png")
 # Here, we can call the "wide" dataset and use standard linear multiple regression. 
 
 # Open data
-clinical_wide <- read_csv("usedata/nibs-das_clinical_exampledata_wide.csv") # Import 'wide' dataset containing a symptom percentage change ('pct_change') variable. Assign to a dataframe
+clinical_wide <- read_csv("usedata/nibs-das_clinical_exampledata_wide.csv") # Import 'wide' dataset containing a symptom percentage change ('symptom_score_madrs_pct') variable. Assign to a dataframe
 
 # Reorder your categorical variables as a factor
 clinical_wide$sex <- factor(clinical_wide$sex, levels = c("Female", "Male"))
 clinical_wide$group <- factor(clinical_wide$group, levels = c("Sham", "Real"))
 
 # Clinical Example A2: Is there a significant symptom score improvement over time between active and sham NIBS conditions, adjusting for age and sex?
-model2 <- lm(pct_change ~ age + sex + group, data = clinical_wide)
+model2 <- lm(symptom_score_madrs_pct ~ age + sex + group, data = clinical_wide)
 tidy(model2, effects = "fixed", conf.int = TRUE, conf.method = "Wald")
 car::Anova(model2, type = 3)["group", , drop = FALSE]
 emmeans(model2, ~ group) 

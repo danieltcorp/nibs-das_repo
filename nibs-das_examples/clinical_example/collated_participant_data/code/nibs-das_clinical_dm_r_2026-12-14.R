@@ -1,11 +1,11 @@
 ###############################################################################
-# R Script Title: nibs-das_clinical_dm_r_2026-02-04.R
+# R Script Title: nibs-das_clinical_dm_r_2026-12-14.R
 #
 # R code demonstrating tidyverse-style data management (dm) of a fictional clinical NIBS dataset:
-# "nibs-das_clinical_exampledata_2026-02-04_copy.xlsx".
+# "nibs-das_clinical_exampledata_2026-12-14_copy.csv".
 #
 # Code demonstrates:
-# (i) importing data from Excel (.xlsx) file
+# (i) importing data from Comma-Separated Values (.csv) file
 # (ii) variable cleaning and labelling 
 # (iii) data checking
 # (iv) data layout manipulation ('reshape' long <-> wide)
@@ -30,11 +30,11 @@ library(summarytools)
 # ********************************************************************************
 
 # Set your working directory.
-dir <- "[YourFilePath]/nibs-das_examples/clinical_example/collated_participant_data"
+dir <- "[YourFilePath]/nibs-das_examples/clinical_example"
 setwd(dir)
 
-# Open dataset using collated Excel file containing your data. Can also import a collated .tsv file if preferred.
-clinical <- read_excel("usedata/nibs-das_clinical_exampledata_2026-02-04_copy.xlsx") |> clean_names()
+# Open dataset using collated .csv file containing your data. Can also import a collated .tsv file if preferred.
+clinical <- read_csv("usedata/nibs-das_clinical_exampledata_2026-12-14_copy.csv") |> clean_names()
 
 
 # ********************************************************************************
@@ -140,14 +140,14 @@ clinical_wide <- clinical_wide %>%
 # For example, a researcher may like to compute the change in MADRS symptom scores before and after NIBS as a 'percentage change' 
 # score and use this as the DV in their analyses as per the following: 
 
-# Generate 'Percentage Change' (pct_change) variable. Positive scores indicate improvement.
-clinical_wide$pct_change <- ((clinical_wide$symptom_score_pre - clinical_wide$symptom_score_post1) / (clinical_wide$symptom_score_pre)) * 100 
+# Generate 'MADRS Symptom Score Percentage Change' (symptom_score_madrs_pct) variable. Positive scores indicate improvement.
+clinical_wide$symptom_score_madrs_pct <- ((clinical_wide$symptom_score_pre - clinical_wide$symptom_score_post1) / (clinical_wide$symptom_score_pre)) * 100 
 
 # Reorder the variables.
 clinical_wide <- clinical_wide %>%
   relocate(
     participant_id, diagnosis, age, sex, handedness, years_of_education,  years_since_dx, 
-    rmt_intensity, group, symptom_score_pre, symptom_score_post1, pct_change, manufacturer_model_name, 
+    rmt_intensity, group, symptom_score_pre, symptom_score_post1, symptom_score_madrs_pct, manufacturer_model_name, 
     protocol_name, tms_pos_centre, pulse_rate, pulse_intensity_rmt
   )
 
@@ -164,7 +164,7 @@ clinical_wide %>%
 # Pivot 'SymptomScore' variable
 clinical_long2 <- clinical_wide %>%
   select(participant_id,	diagnosis, age, sex, handedness, years_of_education, years_since_dx, 
-         rmt_intensity, group, symptom_score_pre, symptom_score_post1, pct_change, manufacturer_model_name,	
+         rmt_intensity, group, symptom_score_pre, symptom_score_post1, symptom_score_madrs_pct, manufacturer_model_name,	
          protocol_name, tms_pos_centre, pulse_rate,	pulse_intensity_rmt,	
          ) %>%
   pivot_longer(cols = starts_with("symptom_score"), 
@@ -177,7 +177,7 @@ clinical_long2 <- clinical_wide %>%
 # a DV, and creates a new variable named 'session_id', to be used as an IV in our upcoming analyses. 
 
 # Remove 'Percentage Change' variable
-clinical_long2$pct_change <- NULL
+clinical_long2$symptom_score_madrs_pct <- NULL
 
 # Reorder the variables.
 clinical_long2 <- clinical_long2 %>%
@@ -199,7 +199,7 @@ clinical_long2 <- clinical_long2 %>%
   
 
 # Call and prepare first data set for append
-dataset_1 <- read_excel("usedata/nibs-das_clinical_exampledata_2026-02-04_copy.xlsx")  |> clean_names() # Load first dataset
+dataset_1 <-  read_csv("usedata/nibs-das_clinical_exampledata_2026-12-14_copy.csv") |> clean_names() # Load first dataset
 
 dataset_1 <- dataset_1 %>%
   mutate(
@@ -208,7 +208,7 @@ dataset_1 <- dataset_1 %>%
   )
 
 # Call and prepare second dataset for append
-dataset_2 <- read_excel("usedata/nibs-das_clinical_seconddataset_2026-02-04_copy.xlsx") |> clean_names() # Load second dataset
+dataset_2 <-  read_csv("usedata/nibs-das_clinical_seconddataset_2026-12-14_copy.csv") |> clean_names() # Load second dataset
 dataset_2 <- dataset_2 %>%
   mutate(
     study_id = 2,
@@ -216,7 +216,7 @@ dataset_2 <- dataset_2 %>%
   )
 
 # Note: This second fictional dataset was created separately to demonstrate how to append multiple data sets together. The layout of this 
-# second dataset matches the example dataset layout, and can be viewed within the 'nibs-das_clinical_seconddataset_2026-02-04_copy.xlsx' spreadsheet. 
+# second dataset matches the example dataset layout, and can be viewed within the 'nibs-das_clinical_seconddataset_2026-12-14_copy.csv' spreadsheet. 
 
 # Append datasets
 combined_data <- bind_rows(dataset_1, dataset_2) # Append second datafile to first

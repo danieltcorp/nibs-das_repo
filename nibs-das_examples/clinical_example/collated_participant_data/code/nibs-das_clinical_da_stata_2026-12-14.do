@@ -1,11 +1,11 @@
 /*******************************************************************************
-Do-file title: nibs-das_clinical_da_stata_2026-02-04.do   		 
+Do-file title: nibs-das_clinical_da_stata_2026-12-14.do   		 
  
 Stata code file demonstrating principles of data analysis (da) on a fictional clinical NIBS dataset: 
-"nibs-das_clinical_exampledata_2026-02-04_copy.xlsx". 
+"nibs-das_clinical_exampledata_2026-12-14_copy.csv". 
 
 Dataset prepared for these analyses using the corresponding data management (dm) code file: 
-"nibs-das_clinical_dm_stata_2026-02-04.do"
+"nibs-das_clinical_dm_stata_2026-12-14.do"
 
 Demonstrates example analyses which:
 (i) compare clinical symptom scores between active and sham NIBS conditions
@@ -24,7 +24,7 @@ version 17.0
 ********************************************************************************
 
 *Set your working directory
-cd "[YourFilePath]/nibs-das_examples/clinical_example/collated_participant_data"
+cd "[YourFilePath]/nibs-das_examples/clinical_example"
 
 * Analyse the effect of active and sham NIBS conditions on symptom scores over time. This requires a 'long' dataset layout. */
 
@@ -42,10 +42,10 @@ graph export "outputfiles/nibs-das_clinical_exampleA1_figure_stata.png", replace
 /* You may also want to analyse the effect of the rTMS using symptom change percentage as the dependent variable. Here, we can call the "wide" dataset and use standard linear multiple regression. */
 
 * Open data
-use "usedata/nibs-das_clinical_exampledata_wide.dta", clear // Import 'wide' dataset containing a symptom percentage change ('pct_change') variable
+use "usedata/nibs-das_clinical_exampledata_wide.dta", clear // Import 'wide' dataset containing a symptom percentage change ('symptom_score_madrs_pct') variable
 
 * Clinical Example A2: Is there a significant symptom score improvement over time between active and sham NIBS conditions, adjusting for age and sex?
-regress pct_change c.age i.sex i.group, base
+regress symptom_score_madrs_pct c.age i.sex i.group, base
 contrast i.group
 margins i.group
 marginsplot, recast(scatter) ytitle("MADRS symptom improvement (%)")
